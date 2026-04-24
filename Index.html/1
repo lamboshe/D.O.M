@@ -1,0 +1,653 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>✧ Interactive To-Do List | DOM & Events Mastery</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, 'Segoe UI', 'SF Pro Text', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(145deg, #e9f0fc 0%, #d9e2f0 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+    }
+
+    /* main card */
+    .todo-card {
+      max-width: 650px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(0px);
+      border-radius: 2.5rem;
+      box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.35), 0 4px 12px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+      transition: transform 0.2s ease;
+    }
+
+    .todo-card:hover {
+      transform: scale(1.01);
+    }
+
+    /* header section */
+    .header {
+      background: #1e2a3e;
+      padding: 1.8rem 2rem;
+      color: white;
+    }
+
+    .header h1 {
+      font-size: 1.9rem;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .header h1::before {
+      content: "✓";
+      background: #3b9eff;
+      width: 38px;
+      height: 38px;
+      border-radius: 60%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: white;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 1rem;
+      font-size: 0.85rem;
+      background: rgba(255, 255, 255, 0.15);
+      padding: 0.6rem 1rem;
+      border-radius: 60px;
+      font-weight: 500;
+    }
+
+    /* input area */
+    .input-section {
+      padding: 1.8rem 2rem 1rem 2rem;
+      background: #ffffff;
+      border-bottom: 1px solid #eef2f8;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    #taskInput {
+      flex: 1;
+      padding: 0.9rem 1.2rem;
+      font-size: 1rem;
+      border: 2px solid #e2e8f0;
+      border-radius: 2rem;
+      outline: none;
+      transition: all 0.2s;
+      background: #fefefe;
+      font-weight: 500;
+    }
+
+    #taskInput:focus {
+      border-color: #3b9eff;
+      box-shadow: 0 0 0 3px rgba(59, 158, 255, 0.2);
+    }
+
+    button {
+      background: #1e2a3e;
+      border: none;
+      color: white;
+      font-weight: 600;
+      padding: 0 1.6rem;
+      border-radius: 2.5rem;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      letter-spacing: 0.3px;
+    }
+
+    button i {
+      font-style: normal;
+      font-weight: bold;
+      font-size: 1.2rem;
+    }
+
+    button:hover {
+      background: #2c3e4e;
+      transform: scale(0.97);
+    }
+
+    #addBtn {
+      background: #3b9eff;
+      box-shadow: 0 5px 12px rgba(59, 158, 255, 0.3);
+    }
+
+    #addBtn:hover {
+      background: #2086f0;
+    }
+
+    /* filter bar (traversal + event) */
+    .filter-bar {
+      padding: 0.8rem 2rem;
+      background: #f9fbfd;
+      display: flex;
+      gap: 0.8rem;
+      border-bottom: 1px solid #eef2f8;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      background: transparent;
+      color: #2c3e50;
+      padding: 0.4rem 1.2rem;
+      border-radius: 2rem;
+      font-weight: 600;
+      font-size: 0.85rem;
+      box-shadow: none;
+      border: 1px solid #cfdfed;
+    }
+
+    .filter-btn.active {
+      background: #1e2a3e;
+      color: white;
+      border-color: #1e2a3e;
+    }
+
+    .filter-btn:hover {
+      background: #e2eaf1;
+      transform: none;
+    }
+
+    /* task list container */
+    .task-list-container {
+      padding: 0.5rem 1.5rem 1.8rem 1.5rem;
+      background: #ffffff;
+    }
+
+    #taskList {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      max-height: 420px;
+      overflow-y: auto;
+      padding-right: 0.3rem;
+    }
+
+    /* individual task item - styling with classes for manipulation */
+    .task-item {
+      background: #ffffff;
+      border: 1px solid #e9edf2;
+      border-radius: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.8rem 1rem 0.8rem 1.2rem;
+      transition: all 0.2s;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+    }
+
+    .task-item:hover {
+      background: #fefcf5;
+      border-color: #cddfee;
+      box-shadow: 0 5px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    /* task left side (checkbox + text) */
+    .task-content {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .task-check {
+      width: 1.4rem;
+      height: 1.4rem;
+      accent-color: #3b9eff;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    .task-text {
+      font-size: 1rem;
+      font-weight: 500;
+      color: #1f2a3e;
+      word-break: break-word;
+      transition: all 0.2s;
+      flex: 1;
+    }
+
+    /* completed task style */
+    .task-item.completed .task-text {
+      text-decoration: line-through;
+      color: #8f9eb2;
+    }
+
+    /* action buttons */
+    .task-actions {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .edit-btn, .delete-btn {
+      background: transparent;
+      padding: 0.4rem 0.8rem;
+      font-size: 0.8rem;
+      border-radius: 2rem;
+      font-weight: 600;
+      box-shadow: none;
+    }
+
+    .edit-btn {
+      color: #2c6e9e;
+      border: 1px solid #cbdde9;
+    }
+
+    .edit-btn:hover {
+      background: #e6f0f9;
+      color: #0f4c71;
+      transform: none;
+    }
+
+    .delete-btn {
+      color: #c2412c;
+      border: 1px solid #f3cfc8;
+    }
+
+    .delete-btn:hover {
+      background: #fee9e5;
+      color: #b91c0c;
+      transform: none;
+    }
+
+    /* empty state */
+    .empty-message {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: #9ca9bb;
+      font-weight: 500;
+      border: 2px dashed #e2e9f0;
+      border-radius: 2rem;
+      background: #fbfdff;
+    }
+
+    /* keyboard hint */
+    .keyboard-hint {
+      font-size: 0.7rem;
+      color: #8599ae;
+      margin-top: 0.5rem;
+      text-align: right;
+      padding-right: 0.3rem;
+    }
+
+    footer {
+      font-size: 0.7rem;
+      text-align: center;
+      padding: 1rem;
+      background: #f1f5f9;
+      color: #59748f;
+      border-top: 1px solid #e2eaf1;
+    }
+
+    @media (max-width: 520px) {
+      .input-group {
+        flex-direction: column;
+      }
+      .todo-card {
+        border-radius: 1.8rem;
+      }
+      .task-actions {
+        gap: 0.3rem;
+      }
+      .edit-btn, .delete-btn {
+        padding: 0.3rem 0.6rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="todo-card">
+  <div class="header">
+    <h1>Interactive To-Do List</h1>
+    <div class="stats">
+      <span>📋 <span id="totalTasks">0</span> total</span>
+      <span>✅ <span id="completedTasks">0</span> done</span>
+      <span>⏳ <span id="pendingTasks">0</span> pending</span>
+    </div>
+  </div>
+
+  <div class="input-section">
+    <div class="input-group">
+      <input type="text" id="taskInput" placeholder="What do you need to get done? (press Enter)" autocomplete="off">
+      <button id="addBtn">➕ Add Task</button>
+    </div>
+    <div class="keyboard-hint">⌨️ Tip: Press <kbd>Enter</kbd> to add quickly</div>
+  </div>
+
+  <div class="filter-bar">
+    <button data-filter="all" class="filter-btn active">📌 All</button>
+    <button data-filter="pending" class="filter-btn">🕒 Pending</button>
+    <button data-filter="completed" class="filter-btn">✔️ Completed</button>
+  </div>
+
+  <div class="task-list-container">
+    <ul id="taskList">
+      <!-- dynamic tasks will appear here -->
+      <li class="empty-message">✨ Your tasks will shine here. Add your first task!</li>
+    </ul>
+  </div>
+  <footer>
+    🖱️ Click checkbox to toggle · ✏️ Edit inline · 🗑️ Delete · 🎯 Filter tasks
+  </footer>
+</div>
+
+<script>
+  // ---------- STATE & DOM SELECTION (DOM manipulation core) ----------
+  const taskInput = document.getElementById('taskInput');
+  const addBtn = document.getElementById('addBtn');
+  const taskListEl = document.getElementById('taskList');
+  const totalSpan = document.getElementById('totalTasks');
+  const completedSpan = document.getElementById('completedTasks');
+  const pendingSpan = document.getElementById('pendingTasks');
+
+  // Filter state
+  let currentFilter = 'all';   // 'all', 'pending', 'completed'
+
+  // Tasks array (in-memory data store)
+  let tasks = [];
+
+  // Helper: update statistics & re-render based on current filter
+  function updateStats() {
+    const total = tasks.length;
+    const completedCount = tasks.filter(task => task.completed).length;
+    const pendingCount = total - completedCount;
+    totalSpan.innerText = total;
+    completedSpan.innerText = completedCount;
+    pendingSpan.innerText = pendingCount;
+  }
+
+  // Render the whole task list according to currentFilter + tasks
+  function render() {
+    // Clear current list, but we will rebuild from scratch using traversal & DOM manipulation
+    // Remove all children while preserving possible empty placeholder logic.
+    while (taskListEl.firstChild) {
+      taskListEl.removeChild(taskListEl.firstChild);
+    }
+
+    // Filter tasks based on currentFilter
+    let filteredTasks = [];
+    if (currentFilter === 'all') {
+      filteredTasks = [...tasks];
+    } else if (currentFilter === 'pending') {
+      filteredTasks = tasks.filter(task => !task.completed);
+    } else if (currentFilter === 'completed') {
+      filteredTasks = tasks.filter(task => task.completed);
+    }
+
+    if (filteredTasks.length === 0) {
+      // show empty state message
+      const emptyLi = document.createElement('li');
+      emptyLi.className = 'empty-message';
+      let message = '';
+      if (tasks.length === 0) message = '✨ No tasks yet. Add something productive!';
+      else if (currentFilter === 'pending') message = '🎉 All tasks completed! Change filter to see all.';
+      else if (currentFilter === 'completed') message = '📭 No completed tasks yet. Mark some as done.';
+      else message = '📭 Nothing here.';
+      emptyLi.textContent = message;
+      taskListEl.appendChild(emptyLi);
+      updateStats();
+      return;
+    }
+
+    // Build each task item dynamically (DOM creation & class manipulation)
+    filteredTasks.forEach(task => {
+      const li = document.createElement('li');
+      li.className = `task-item ${task.completed ? 'completed' : ''}`;
+      li.setAttribute('data-id', task.id);
+
+      // left side content wrapper (for checkbox & text)
+      const contentDiv = document.createElement('div');
+      contentDiv.className = 'task-content';
+
+      // checkbox input (attribute manipulation & event)
+      const checkBox = document.createElement('input');
+      checkBox.type = 'checkbox';
+      checkBox.className = 'task-check';
+      checkBox.checked = task.completed;
+      // store task id for event handling
+      checkBox.addEventListener('change', (e) => {
+        e.stopPropagation();
+        toggleTaskCompletion(task.id);
+      });
+
+      // task text span
+      const taskTextSpan = document.createElement('span');
+      taskTextSpan.className = 'task-text';
+      taskTextSpan.textContent = task.text;
+      // double-click to edit (inline edit)
+      taskTextSpan.addEventListener('dblclick', (e) => {
+        e.stopPropagation();
+        enableInlineEdit(task.id, taskTextSpan);
+      });
+
+      contentDiv.appendChild(checkBox);
+      contentDiv.appendChild(taskTextSpan);
+
+      // Action buttons container
+      const actionsDiv = document.createElement('div');
+      actionsDiv.className = 'task-actions';
+
+      // Edit button (triggers inline edit)
+      const editBtn = document.createElement('button');
+      editBtn.textContent = '✏️ Edit';
+      editBtn.className = 'edit-btn';
+      editBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        enableInlineEdit(task.id, taskTextSpan);
+      });
+
+      // Delete button
+      const deleteBtn = document.createElement('button');
+      deleteBtn.textContent = '🗑️ Delete';
+      deleteBtn.className = 'delete-btn';
+      deleteBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        deleteTaskById(task.id);
+      });
+
+      actionsDiv.appendChild(editBtn);
+      actionsDiv.appendChild(deleteBtn);
+
+      li.appendChild(contentDiv);
+      li.appendChild(actionsDiv);
+
+      // Optional: clicking on the whole content div toggles completion as well (UX)
+      contentDiv.addEventListener('click', (e) => {
+        // avoid toggling if clicked on checkbox directly (already handled)
+        if (e.target.type !== 'checkbox') {
+          toggleTaskCompletion(task.id);
+        }
+      });
+
+      taskListEl.appendChild(li);
+    });
+
+    updateStats();
+  }
+
+  // Inline edit functionality – DOM manipulation with content editable style or replace with input.
+  function enableInlineEdit(taskId, textSpanElement) {
+    // Find task object
+    const task = tasks.find(t => t.id === taskId);
+    if (!task) return;
+
+    const originalText = task.text;
+    // Create an input element
+    const inputElem = document.createElement('input');
+    inputElem.type = 'text';
+    inputElem.value = originalText;
+    inputElem.style.width = '80%';
+    inputElem.style.padding = '0.3rem 0.6rem';
+    inputElem.style.fontSize = '0.95rem';
+    inputElem.style.borderRadius = '2rem';
+    inputElem.style.border = '1px solid #3b9eff';
+    inputElem.style.fontWeight = '500';
+    inputElem.style.outline = 'none';
+
+    // Replace span with input
+    const parent = textSpanElement.parentNode; // contentDiv
+    parent.replaceChild(inputElem, textSpanElement);
+    inputElem.focus();
+
+    // Save on blur or Enter key
+    const saveEdit = () => {
+      const newValue = inputElem.value.trim();
+      if (newValue !== '' && newValue !== originalText) {
+        task.text = newValue;
+        render();   // full re-render to keep consistency, but we lose focus (acceptable)
+      } else if (newValue === '') {
+        // if empty, optionally keep old text
+        if (originalText === '') {
+          task.text = 'Untitled task';
+        } else {
+          // revert
+          task.text = originalText;
+        }
+        render();
+      } else {
+        render(); // no changes but re-render anyway to restore span
+      }
+    };
+
+    const handleKeydown = (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        saveEdit();
+      } else if (event.key === 'Escape') {
+        // revert without saving
+        task.text = originalText;
+        render();
+      }
+    };
+
+    inputElem.addEventListener('blur', saveEdit);
+    inputElem.addEventListener('keydown', handleKeydown);
+  }
+
+  // Toggle completion and re-render (preserving filter)
+  function toggleTaskCompletion(id) {
+    const task = tasks.find(t => t.id === id);
+    if (task) {
+      task.completed = !task.completed;
+      render();  // reflect UI and maintain current filter
+    }
+  }
+
+  // Delete task by id, then re-render
+  function deleteTaskById(id) {
+    tasks = tasks.filter(task => task.id !== id);
+    render();
+  }
+
+  // Add new task from input
+  function addNewTask() {
+    const rawText = taskInput.value.trim();
+    if (rawText === '') {
+      // minor visual feedback but no error flood
+      taskInput.style.borderColor = '#f97316';
+      setTimeout(() => { taskInput.style.borderColor = '#e2e8f0'; }, 500);
+      return;
+    }
+    const newTask = {
+      id: Date.now() + Math.random() * 10000,
+      text: rawText,
+      completed: false,
+    };
+    tasks.push(newTask);
+    taskInput.value = '';    // clear input
+    taskInput.focus();
+    // after addition, if current filter is 'completed' we may see nothing, but that's expected behavior
+    render();
+  }
+
+  // Keyboard event: pressing Enter on input field adds task (submit event style)
+  function handleInputKeyPress(e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      addNewTask();
+    }
+  }
+
+  // filter handling with active class manipulation
+  function setFilter(filterType) {
+    currentFilter = filterType;
+    // Update active class on filter buttons (DOM traversal & style manipulation)
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    filterBtns.forEach(btn => {
+      const btnFilter = btn.getAttribute('data-filter');
+      if (btnFilter === filterType) {
+        btn.classList.add('active');
+      } else {
+        btn.classList.remove('active');
+      }
+    });
+    render();
+  }
+
+  // Helper to load demo tasks (optional: show initial data for rich interaction)
+  function loadSampleTasks() {
+    tasks = [
+      { id: 101, text: '🌟 Review DOM selection & traversal exercises', completed: true },
+      { id: 102, text: '🎯 Practice event handling (click, input, submit, keyboard)', completed: false },
+      { id: 103, text: '📌 Build interactive To-Do List application', completed: false },
+      { id: 104, text: '⚡ Implement inline editing & filter system', completed: false },
+    ];
+    render();
+  }
+
+  // EVENT LISTENERS (Lesson 10 mastery)
+  addBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    addNewTask();
+  });
+
+  taskInput.addEventListener('keydown', handleInputKeyPress);
+
+  // filter buttons event delegation / selection & event
+  const filterContainer = document.querySelector('.filter-bar');
+  filterContainer.addEventListener('click', (e) => {
+    const btn = e.target.closest('.filter-btn');
+    if (!btn) return;
+    const filterValue = btn.getAttribute('data-filter');
+    if (filterValue) {
+      setFilter(filterValue);
+    }
+  });
+
+  // Initial sample (optional but gives interactive feel)
+  loadSampleTasks();
+
+  // 
